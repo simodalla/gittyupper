@@ -1,0 +1,8 @@
+# Runtime dependencies for gittyupper
+# Compile with: uv pip compile requirements.piptools -o requirements.txt
+
+click>=8.1.0
+colorama>=0.4.6
+pyyaml>=6.0.0
+aiofiles>=24.0.0
+

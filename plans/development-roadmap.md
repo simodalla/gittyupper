@@ -51,16 +51,16 @@ gittyupper/
 
 **Tasks**:
 - [x] Create planning documents ✓
-- [ ] Set up virtual environment
-- [ ] Create `pyproject.toml` with metadata
-- [ ] Create `requirements.piptools` (click, colorama, pyyaml, aiofiles)
-- [ ] Create `requirements-development.piptools` (pytest, pytest-asyncio, pytest-cov, ruff, mypy)
-- [ ] Create `ruff.toml` configuration
-- [ ] Create `pytest.ini` configuration
-- [ ] Create `.gitignore`
-- [ ] Create basic `README.md`
-- [ ] Create `LICENSE` file (MIT or Apache 2.0)
-- [ ] Initialize CHANGELOG.md
+- [x] Set up virtual environment ✓
+- [x] Create `pyproject.toml` with metadata ✓
+- [x] Create `requirements.piptools` (click, colorama, pyyaml, aiofiles) ✓
+- [x] Create `requirements-development.piptools` (pytest, pytest-asyncio, pytest-cov, ruff, mypy) ✓
+- [x] Create `ruff.toml` configuration ✓
+- [x] Create `pytest.ini` configuration ✓
+- [x] Create `.gitignore` ✓
+- [x] Create basic `README.md` ✓
+- [x] Create `LICENSE` file (MIT or Apache 2.0) ✓
+- [x] Initialize CHANGELOG.md ✓
 
 **Deliverables**:
 - Fully configured project structure
