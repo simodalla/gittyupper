@@ -5,11 +5,11 @@ This module contains all dataclasses, enums, and type definitions.
 """
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 
-class PullStatus(Enum):
+class PullStatus(StrEnum):
     """Status of a git pull operation."""
 
     SUCCESS = "success"
@@ -24,7 +24,7 @@ class PullStatus(Enum):
     SKIPPED = "skipped"
 
 
-class OutputFormat(Enum):
+class OutputFormat(StrEnum):
     """Output format for displaying results."""
 
     TREE = "tree"
