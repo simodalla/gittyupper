@@ -4,9 +4,10 @@ Pytest configuration and shared fixtures.
 This module contains fixtures that are shared across the test suite.
 """
 
-import pytest
-from pathlib import Path
 import tempfile
+from pathlib import Path
+
+import pytest
 
 
 @pytest.fixture
@@ -20,7 +21,7 @@ def temp_dir():
 def temp_repo_structure(temp_dir):
     """
     Create a temporary directory structure with mock git repositories.
-    
+
     Structure:
     temp_dir/
     ├── repo1/.git/
@@ -34,16 +35,15 @@ def temp_repo_structure(temp_dir):
         repo_path = temp_dir / repo_name
         repo_path.mkdir()
         (repo_path / ".git").mkdir()
-    
+
     # Create nested repo
     subdir = temp_dir / "subdir"
     subdir.mkdir()
     repo3 = subdir / "repo3"
     repo3.mkdir()
     (repo3 / ".git").mkdir()
-    
+
     # Create non-repo directory
     (temp_dir / "non_repo").mkdir()
-    
-    return temp_dir
 
+    return temp_dir
