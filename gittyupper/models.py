@@ -47,6 +47,16 @@ class RepositoryInfo:
         branch_info = f"[{self.current_branch}]" if self.current_branch else "[detached]"
         return f"{self.path} {branch_info}"
 
+    def to_dict(self) -> dict:
+        """Convert to dictionary for JSON serialization."""
+        return {
+            "path": str(self.path),
+            "current_branch": self.current_branch,
+            "has_uncommitted_changes": self.has_uncommitted_changes,
+            "remote_urls": self.remote_urls,
+            "is_detached": self.is_detached,
+        }
+
 
 @dataclass
 class PullResult:
@@ -88,6 +98,22 @@ class PullResult:
             PullStatus.NO_REMOTE,
             PullStatus.SKIPPED,
         )
+
+    def to_dict(self) -> dict:
+        """Convert to dictionary for JSON serialization."""
+        return {
+            "repository": self.repo.to_dict(),
+            "status": self.status,
+            "message": self.message,
+            "files_changed": self.files_changed,
+            "insertions": self.insertions,
+            "deletions": self.deletions,
+            "duration": self.duration,
+            "error_detail": self.error_detail,
+            "is_success": self.is_success,
+            "is_error": self.is_error,
+            "is_skipped": self.is_skipped,
+        }
 
 
 @dataclass

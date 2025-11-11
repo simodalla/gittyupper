@@ -12,7 +12,7 @@ from pathlib import Path
 import click
 from colorama import Fore, Style, init
 
-from gittyupper import __version__, git_operations, scanner
+from gittyupper import __version__, git_operations, output, scanner
 from gittyupper.exceptions import GittyUpperError, InvalidPathError
 from gittyupper.models import GitOptions, OutputOptions, ScanOptions
 
@@ -39,6 +39,7 @@ async def scan_and_pull(
     git_opts: GitOptions,
     output_opts: OutputOptions,
     concurrency: int,
+    json_mode: bool = False,
 ) -> tuple[list, list]:
     """
     Scan for repositories and pull them.
@@ -46,22 +47,22 @@ async def scan_and_pull(
     Returns:
         Tuple of (repositories, pull_results)
     """
-    # Scan for repositories
-    if not output_opts.quiet:
+    # Scan for repositories (skip output in JSON mode)
+    if not output_opts.quiet and not json_mode:
         print(f"{Fore.BLUE}🔍 Scanning for git repositories...{Style.RESET_ALL}\n")
 
     repositories = scanner.scan_directory(root_path, scan_opts)
 
     if not repositories:
-        if not output_opts.quiet:
+        if not output_opts.quiet and not json_mode:
             print(f"{Fore.YELLOW}No git repositories found.{Style.RESET_ALL}")
         return [], []
 
-    if not output_opts.quiet:
+    if not output_opts.quiet and not json_mode:
         print(f"{Fore.GREEN}✓ Found {len(repositories)} repositories{Style.RESET_ALL}\n")
 
     # Pull all repositories concurrently
-    if not output_opts.quiet:
+    if not output_opts.quiet and not json_mode:
         print(f"{Fore.BLUE}📥 Pulling repositories...{Style.RESET_ALL}\n")
 
     results = await git_operations.pull_repositories_concurrent(repositories, git_opts, concurrency)
@@ -137,6 +138,9 @@ def print_summary(repositories, results, total_time: float, output_opts: OutputO
 )
 @click.option("--no-color", is_flag=True, default=False, help="Disable colored output")
 @click.option(
+    "--json", "json_output", is_flag=True, default=False, help="Output results in JSON format"
+)
+@click.option(
     "--timeout",
     type=int,
     default=30,
@@ -153,6 +157,7 @@ def main(
     filter_pattern: str | None,
     exclude: tuple[str, ...],
     no_color: bool,
+    json_output: bool,
     timeout: int,
 ) -> None:
     """
@@ -179,15 +184,15 @@ def main(
       # Limit depth and concurrency
       $ gittyupper --depth 3 --jobs 2
     """
-    # Disable colors if requested
-    if no_color:
+    # Disable colors if requested or in JSON mode
+    if no_color or json_output:
         init(strip=True, convert=False)
 
     start_time = time.time()
 
     try:
-        # Print banner
-        if not quiet:
+        # Print banner (skip in JSON mode)
+        if not quiet and not json_output:
             print_banner()
             print(f"Scanning: {Fore.CYAN}{path.absolute()}{Style.RESET_ALL}\n")
 
@@ -211,40 +216,49 @@ def main(
 
         # Run async scan and pull
         repositories, results = asyncio.run(
-            scan_and_pull(path, scan_opts, git_opts, output_opts, jobs)
+            scan_and_pull(path, scan_opts, git_opts, output_opts, jobs, json_output)
         )
 
         # Display results
-        if not quiet and results:
-            for result in results:
-                if result.is_success:
-                    icon = f"{Fore.GREEN}✓{Style.RESET_ALL}"
-                    color = Fore.GREEN
-                    if result.files_changed:
-                        msg = f"{result.message} ({result.files_changed} files changed)"
-                    else:
-                        msg = result.message
-                elif result.is_error:
-                    icon = f"{Fore.RED}✗{Style.RESET_ALL}"
-                    color = Fore.RED
-                    msg = result.message
-                elif result.is_skipped:
-                    icon = f"{Fore.YELLOW}⚠{Style.RESET_ALL}"
-                    color = Fore.YELLOW
-                    msg = result.message
-                else:
-                    icon = "•"
-                    color = Fore.WHITE
-                    msg = result.message
-
-                print_repo_result(result.repo, color, icon, msg)
-
-                if verbose and result.error_detail:
-                    print(f"     {Fore.RED}Error detail: {result.error_detail}{Style.RESET_ALL}")
-
-        # Print summary
         total_time = time.time() - start_time
-        print_summary(repositories, results, total_time, output_opts)
+
+        if json_output:
+            # Output JSON format
+            json_str = output.format_json_output(repositories, results, path, total_time)
+            print(json_str)
+        else:
+            # Display normal colored output
+            if not quiet and results:
+                for result in results:
+                    if result.is_success:
+                        icon = f"{Fore.GREEN}✓{Style.RESET_ALL}"
+                        color = Fore.GREEN
+                        if result.files_changed:
+                            msg = f"{result.message} ({result.files_changed} files changed)"
+                        else:
+                            msg = result.message
+                    elif result.is_error:
+                        icon = f"{Fore.RED}✗{Style.RESET_ALL}"
+                        color = Fore.RED
+                        msg = result.message
+                    elif result.is_skipped:
+                        icon = f"{Fore.YELLOW}⚠{Style.RESET_ALL}"
+                        color = Fore.YELLOW
+                        msg = result.message
+                    else:
+                        icon = "•"
+                        color = Fore.WHITE
+                        msg = result.message
+
+                    print_repo_result(result.repo, color, icon, msg)
+
+                    if verbose and result.error_detail:
+                        print(
+                            f"     {Fore.RED}Error detail: {result.error_detail}{Style.RESET_ALL}"
+                        )
+
+            # Print summary
+            print_summary(repositories, results, total_time, output_opts)
 
         # Exit with appropriate code
         if results:

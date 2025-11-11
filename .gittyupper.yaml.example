@@ -1,0 +1,77 @@
+# Gitty Up Configuration Example
+# Copy this file to .gittyupper.yaml in your project root or
+# ~/.config/gittyupper/config.yaml for user-wide settings
+
+# Default settings for common options
+defaults:
+  depth: 10              # Maximum directory depth to traverse (null for unlimited)
+  jobs: 4                # Number of concurrent git operations
+  verbose: false         # Show detailed output
+  dry_run: false         # Preview operations without executing
+  quiet: false           # Minimal output (errors only)
+  follow_symlinks: false # Follow symbolic links (not recommended)
+
+# Directories/patterns to exclude from scanning
+exclusions:
+  - "node_modules"       # JavaScript dependencies
+  - ".venv"              # Python virtual environments
+  - "venv"
+  - ".tox"               # Tox virtual environments
+  - "build"              # Build directories
+  - "dist"
+  - "__pycache__"        # Python cache
+  - "*.egg-info"         # Python egg info
+  - "target"             # Rust build directory
+  - ".git"               # Don't recurse into .git directories
+  - "archive"            # Skip archived projects
+  - "*-old"              # Skip old projects
+  - "test-*"             # Skip test repositories
+
+# Patterns to include (if specified, only these will be processed)
+# Uncomment to filter which repositories are processed
+# inclusions:
+#   - "work-*"           # Only process work-related projects
+#   - "client-*"         # Only process client projects
+#   - "*-python"         # Only process Python projects
+
+# Git-specific settings
+git:
+  timeout: 30            # Git operation timeout in seconds
+  # pull_args:           # Git pull arguments (future feature)
+  #   - "--all"
+  #   - "--rebase"
+
+# Output settings
+output:
+  color: true            # Enable colored output
+  # format: "tree"       # Output format: tree, flat, or json (future)
+  # show_progress: true  # Show progress indicators (future)
+
+# Example configurations for different use cases:
+
+# High-performance setup (fast network, many repos):
+# defaults:
+#   jobs: 10
+#   depth: 5
+
+# Conservative setup (slow network, large repos):
+# defaults:
+#   jobs: 2
+#   depth: 3
+# git:
+#   timeout: 120
+
+# Work-focused setup:
+# inclusions:
+#   - "work-*"
+# exclusions:
+#   - "archive"
+#   - "personal"
+
+# Verbose debugging setup:
+# defaults:
+#   verbose: true
+#   jobs: 1
+# git:
+#   timeout: 60
+
